@@ -1,0 +1,35 @@
+[project]
+name = "saucedemo-playwright-suite"
+version = "0.1.0"
+description = "Clean UI test automation suite for SauceDemo built with Python, Pytest, and Playwright."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "playwright>=1.50.0",
+    "pytest>=8.3.0",
+    "pytest-html>=4.1.1",
+    "pytest-playwright>=0.7.0",
+    "python-dotenv>=1.0.1",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.9.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+base_url = "https://www.saucedemo.com"
+addopts = "-v --strict-markers"
+markers = [
+    "smoke: critical path checks that run fast on every commit",
+    "regression: full end-to-end feature coverage",
+    "known_bug: tests tracking known defects on special test personas",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

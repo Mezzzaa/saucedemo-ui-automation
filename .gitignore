@@ -1,0 +1,24 @@
+# Virtual environments & Python artifacts
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Environment variables
+.env
+
+# Test reports & Playwright artifacts
+test-results/
+playwright-report/
+report.html
+assets/
+blob-report/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
