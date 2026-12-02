@@ -20,6 +20,10 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 base_url = "https://www.saucedemo.com"
+# Keep headless as default for fast runs & CI.
+# Override locally from CLI when debugging or recording, e.g.:
+#   uv run pytest -m smoke --headed --slowmo=500
+#   uv run pytest --tracing=retain-on-failure --video=retain-on-failure --screenshot=only-on-failure
 addopts = "-v --strict-markers"
 markers = [
     "smoke: critical path checks that run fast on every commit",
