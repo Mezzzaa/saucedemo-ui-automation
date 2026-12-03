@@ -13,6 +13,7 @@ __pycache__/
 # Test reports & Playwright artifacts
 test-results/
 playwright-report/
+reports/
 report.html
 assets/
 blob-report/
