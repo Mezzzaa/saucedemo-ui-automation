@@ -38,12 +38,11 @@ Designed as a production-style portfolio project demonstrating **Page Object Mod
 │   ├── inventory_page.py       # Catalog sorting, item cards & product detail helpers
 │   └── login_page.py           # Login form locators & actions
 ├── tests/
-│   ├── test_auth.py            # Login validation, locked_out_user, logout & route guard
+│   ├── test_auth.py            # Smoke login checks, validation, locked_out_user, logout & route guard
 │   ├── test_checkout.py        # E2E checkout math, form validation, cart removal & cancel
 │   ├── test_inventory.py       # All 4 sort orders, cart badge sync & item detail sync
-│   ├── test_known_defects.py   # Strict xfail tests tracking known problem_user bugs
-│   └── test_smoke.py           # Fast critical-path smoke checks
-├── .env.example                # Optional BASE_URL override template
+│   └── test_known_defects.py   # Strict xfail tests tracking known problem_user bugs
+├── .env.example                # Template for SAUCE_PASSWORD and optional BASE_URL
 ├── conftest.py                 # Selector config, base_url, POM & logged_in_page fixtures
 ├── pyproject.toml              # uv dependencies, Pytest options/markers & Ruff config
 └── uv.lock                     # Cross-platform lockfile for reproducible CI runs
@@ -57,8 +56,7 @@ Designed as a production-style portfolio project demonstrating **Page Object Mod
 
 | Suite | Marker | Cases | Coverage |
 | :--- | :--- | :---: | :--- |
-| [tests/test_smoke.py](tests/test_smoke.py) | `smoke` | 2 | Login page health check, `standard_user` sign-in |
-| [tests/test_auth.py](tests/test_auth.py) | `regression` | 6 | Logout + session revocation, `locked_out_user`, parametrized invalid/missing credentials, unauthenticated `/inventory.html` guard |
+| [tests/test_auth.py](tests/test_auth.py) | `smoke`, `regression` | 8 | Login page health check, `standard_user` sign-in (smoke), logout + session revocation, `locked_out_user`, parametrized invalid/missing credentials, unauthenticated `/inventory.html` guard |
 | [tests/test_inventory.py](tests/test_inventory.py) | `regression` | 6 | Parametrized sorting (`az`, `za`, `lohi`, `hilo`), cart badge & button state sync, item-detail-to-inventory state sync |
 | [tests/test_checkout.py](tests/test_checkout.py) | `regression` | 6 | Multi-item E2E checkout (subtotal, 8% tax, grand total), parametrized field validation, cart item removal, checkout cancel |
 | [tests/test_known_defects.py](tests/test_known_defects.py) | `known_bug` | 3 | Strict `xfail` checks for `problem_user` duplicate 404 images, broken `hilo` sort, and overwritten last-name input |
@@ -74,7 +72,7 @@ uv sync
 # 2. Install Playwright Chromium browser (add firefox if testing cross-browser)
 uv run python -m playwright install chromium
 
-# 3. (Optional) Copy env template to override BASE_URL
+# 3. Copy the env template, then set SAUCE_PASSWORD (shown on the SauceDemo login page)
 cp .env.example .env
 
 # 4. Run the fast smoke suite
@@ -85,23 +83,23 @@ uv run python -m pytest -m smoke
 
 ## Running Tests (CLI Cheatsheet)
 
-Headless execution, failure screenshots (`--screenshot=only-on-failure`), trace retention (`--tracing=retain-on-failure`), and standalone HTML report generation (`reports/report.html`) are configured by default in `pyproject.toml`.
+Headless execution, parallel test execution (`-n auto` via `pytest-xdist`), failure screenshots (`--screenshot=only-on-failure`), trace retention (`--tracing=retain-on-failure`), and standalone HTML report generation (`reports/report.html`) are configured by default in `pyproject.toml`.
 
 > **Tip:** Commands use `uv run python -m ...` so they work identically across Linux, macOS, and Windows (avoiding Windows Smart App Control `os error 4551` on `.venv\Scripts\*.exe` wrappers).
 
 ```bash
-# 1. Standard suite & marker runs (headless — fastest for CI & full checks)
+# 1. Standard suite & marker runs (headless & parallel — fastest for CI & full checks)
 uv run python -m pytest                                   # Full suite + generates reports/report.html
 uv run python -m pytest -m smoke                          # Critical smoke tests only
 uv run python -m pytest -m regression                     # Full regression suite (excludes known_bug)
 uv run python -m pytest -m known_bug                      # Known problem_user defect checks
 uv run python -m pytest -k "test_complete_multi_item_checkout"  # Run a single test by name
 
-# 2. Live browser & slow motion (ideal when building or watching tests)
-uv run python -m pytest -m smoke --headed                 # Watch smoke tests in a visible browser
-uv run python -m pytest -m smoke --headed --slowmo=500    # Pause 500ms between each action
-uv run python -m pytest --headed                          # Watch the full suite in a visible browser
-uv run python -m pytest --headed --slowmo=300             # Watch the full suite in slow motion
+# 2. Live browser & slow motion (use -n 0 to run sequentially when watching tests)
+uv run python -m pytest -m smoke -n 0 --headed                 # Watch smoke tests in a visible browser
+uv run python -m pytest -m smoke -n 0 --headed --slowmo=500    # Pause 500ms between each action
+uv run python -m pytest -n 0 --headed                          # Watch the full suite in a visible browser
+uv run python -m pytest -n 0 --headed --slowmo=300             # Watch the full suite in slow motion
 
 # 3. Recording traces, videos & screenshots (artifacts saved under test-results/)
 uv run python -m pytest -m smoke --tracing=on             # Record timeline trace (DOM, network, console)

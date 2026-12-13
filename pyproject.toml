@@ -9,6 +9,7 @@ dependencies = [
     "pytest>=8.3.0",
     "pytest-html>=4.1.1",
     "pytest-playwright>=0.7.0",
+    "pytest-xdist>=3.8.0",
     "python-dotenv>=1.0.1",
 ]
 
@@ -20,11 +21,12 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 base_url = "https://www.saucedemo.com"
-# Keep headless as default for fast runs & CI, while retaining failure artifacts & HTML report.
+# Keep headless & parallel execution (`-n auto` via pytest-xdist) as default for fast runs & CI,
+# while retaining failure artifacts & HTML report.
 # Override locally from CLI when debugging or recording, e.g.:
-#   uv run pytest -m smoke --headed --slowmo=500
+#   uv run pytest -m smoke -n 0 --headed --slowmo=500
 #   uv run pytest --tracing=on --video=on
-addopts = "-v --strict-markers --screenshot=only-on-failure --tracing=retain-on-failure --html=reports/report.html --self-contained-html"
+addopts = "-v -n auto --strict-markers --screenshot=only-on-failure --tracing=retain-on-failure --html=reports/report.html --self-contained-html"
 markers = [
     "smoke: critical path checks that run fast on every commit",
     "regression: full end-to-end feature coverage",

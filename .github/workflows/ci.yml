@@ -59,6 +59,8 @@ jobs:
         run: uv run playwright install --with-deps ${{ matrix.browser }}
 
       - name: Run Pytest suite
+        env:
+          SAUCE_PASSWORD: ${{ secrets.SAUCE_PASSWORD }}
         run: >
           uv run pytest
           --browser ${{ matrix.browser }}
